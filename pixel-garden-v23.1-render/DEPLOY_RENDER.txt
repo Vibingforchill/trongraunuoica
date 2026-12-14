@@ -1,0 +1,41 @@
+=== HUONG DAN DAY PIXEL GARDEN v23.1 LEN RENDER (MIEN PHI 100%) ===
+
+B1. DAY CODE LEN GITHUB
+1. Giai nen file pixel-garden-v23.1-render.zip.
+2. Tao 1 Repository moi tren GitHub (vd: pixel-garden).
+3. Upload TOAN BO file ben trong thu muc pixel-garden-v23.1-render len nhanh main
+   (dam bao file server.py, render.yaml, Dockerfile va thu muc public/ nam o thu muc goc repo!).
+
+   Hoac dung Git trong VS Code Terminal:
+     git init
+     git add .
+     git commit -m "Deploy Pixel Garden v23.1"
+     git branch -M main
+     git remote add origin https://github.com/<TEN_GITHUB_CUA_BAN>/pixel-garden.git
+     git push -u origin main
+
+B2. DEPLOY LEN RENDER (2 CACH DEU DUOC)
+
+--- CACH 1: RENDER BLUEPRINT (TU DONG 100% - KHUYEN DUNG) ---
+1. Vao https://dashboard.render.com -> bam "New +" -> chon "Blueprint".
+2. Chon repo GitHub vua tao -> Render tu doc file render.yaml.
+3. Bam "Apply" va cho khoang 1 phut -> xong, mo link https://pixel-garden-xxxx.onrender.com la choi ngay!
+
+--- CACH 2: RENDER WEB SERVICE THU CONG ---
+1. Vao https://dashboard.render.com -> bam "New +" -> chon "Web Service".
+2. Chon repo GitHub cua ban va dien dung cac truong sau:
+   - Runtime:        Python 3  (hoac Docker — da co san Dockerfile!)
+   - Root Directory: (de trong neu server.py nam o thu muc goc)
+   - Build Command:  python --version   (de trong neu chon Docker)
+   - Start Command:  python -u server.py --no-browser
+   - Instance Type:  Free
+   - Health Check Path (trong Advanced): /api/health
+3. Bam "Create Web Service" -> doi trang thai chuyen sang "Live" (mau xanh)!
+
+LUU Y QUAN TRONG VE DU LIEU TREN RENDER FREE TIER:
+- Goi Render Free se tu dong tat server sau 15 phut khong co nguoi choi va reset file garden.db.
+- Ban v23.1 DA TICH HOP SAN TINH NANG SAO LUU THONG MINH (nut dia mem 💾 tren goc phai):
+  + Game tu dong sao luu toan bo nong trai vao trinh duyet moi 45 giay va khi dang xuat.
+  + Neu Render Free vua khoi dong lai, chi can dang ky/dang nhap lai ten cu, bam nut 💾 -> bam "☁️ Khoi Phuc Ban Luu May" la lay lai 100% xu, cay, thu, ca, no mon & nha cua!
+  + Ngoai ra ban co the bam "⬇️ Tai File Sao Luu (.json)" de luu rieng hoac chuyen du lieu tu may tinh len Render!
+- Neu dung goi Render tra phi co Persistent Disk: mount disk tai /var/data va them bien moi truong DATA_DIR=/var/data -> garden.db duoc giu vinh vien tren server.

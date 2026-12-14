@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pixel-garden
+    runtime: python
+    plan: free
+    buildCommand: python --version
+    startCommand: python -u server.py --no-browser
+    healthCheckPath: /api/health
+    envVars:
+      - key: NO_BROWSER
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Neu ban dung goi Render co Persistent Disk (mountPath: /var/data), bo dau # ben duoi de luu garden.db vinh vien:
+      # - key: DATA_DIR
+      #   value: "/var/data"

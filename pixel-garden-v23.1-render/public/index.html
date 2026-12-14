@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nợ môn đại học quá nhiều, tôi quyết định về quê trồng rau nuôi cá</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SPLASH / TITLE SCREEN (v8.1) -->
+  <div id="title-screen" class="title-screen">
+    <canvas id="title-canvas" width="320" height="180"></canvas>
+    <button id="btn-title-sound" class="pixel-btn small title-sound-btn" type="button" title="Bật/tắt âm thanh">🔊</button>
+
+    <div class="title-content">
+      <div class="title-eyebrow">🎓 BỎ LẠI DEADLINE • VỀ QUÊ CHỮA LÀNH 🌾</div>
+
+      <div class="pixel-panel title-banner">
+        <div class="title-icons-row">
+          <img id="title-icon-radish" class="pixel-icon md" alt="rau" />
+          <img id="title-icon-chicken" class="pixel-icon md" alt="gà" />
+          <img id="title-icon-truck" class="pixel-icon md" alt="xe" />
+        </div>
+        <h1 class="main-game-title">
+          Nợ môn đại học quá nhiều,<br />
+          tôi quyết định về quê trồng rau nuôi cá
+        </h1>
+        <p class="title-version">Pixel Garden v23.1 • Render Cloud Edition • Sao Lưu Chống Mất Dữ Liệu &amp; Thuê Sinh Viên Làm Thêm</p>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-title-start" class="pixel-btn primary title-start-btn" type="button">
+          ▶ BẮT ĐẦU VỀ QUÊ
+        </button>
+        <button id="btn-title-switch" class="pixel-btn small hidden" type="button">
+          👤 Đổi tài khoản
+        </button>
+      </div>
+      <div class="title-press-hint">Nhấn ENTER, SPACE hoặc bấm nút để bắt đầu</div>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="overlay hidden">
+    <div class="pixel-panel auth-card">
+      <div class="auth-header">
+        <img id="logo-icon" class="pixel-icon lg" alt="logo" />
+        <h1 style="font-size:18px; line-height:1.35;">Nợ môn đại học quá nhiều,<br/>tôi quyết định về quê trồng rau nuôi cá</h1>
+        <p class="subtitle">Đăng nhập hoặc tạo tài khoản nông dân</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" type="button">Đăng nhập</button>
+        <button id="tab-register" class="tab-btn" type="button">Đăng ký</button>
+      </div>
+
+      <form id="auth-form" autocomplete="off">
+        <label class="field">
+          <span>Tên tài khoản</span>
+          <input id="auth-username" type="text" maxlength="20" placeholder="vd: nongdan01" required />
+        </label>
+        <label class="field">
+          <span>Mật khẩu</span>
+          <input id="auth-password" type="password" maxlength="50" placeholder="Ít nhất 4 ký tự" required />
+        </label>
+
+        <div id="register-gender-wrap" class="gender-picker hidden">
+          <div class="field-label">Chọn nhân vật nông dân</div>
+          <div class="gender-grid">
+            <button type="button" class="gender-card active" data-gender="male">
+              <canvas id="preview-reg-male" class="farmer-preview" width="48" height="72"></canvas>
+              <span>👦 Nông dân Nam</span>
+            </button>
+            <button type="button" class="gender-card" data-gender="female">
+              <canvas id="preview-reg-female" class="farmer-preview" width="48" height="72"></canvas>
+              <span>👧 Nông dân Nữ</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-error" class="error-msg hidden"></div>
+        <button id="auth-submit" class="pixel-btn primary full" type="submit">Vào Nông Trại</button>
+      </form>
+      <div id="auth-backup-notice" class="backup-notice hidden"></div>
+      <p class="hint-text">Tài khoản mới nhận sẵn 50 xu, 3 hạt Củ Cải Đỏ, 1 Phân Bón &amp; 1 Thuốc Trừ Sâu.</p>
+      <div style="text-align:center; margin-top:10px;">
+        <button id="btn-back-title" class="pixel-btn small" type="button">← Quay lại màn hình chờ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GAME SHELL -->
+  <div id="game-shell" class="hidden">
+    <header class="hud hud-stacked pixel-panel wood-bar">
+      <!-- HÀNG 1: TRẠNG THÁI CHÍNH & TIỆN ÍCH -->
+      <div class="hud-row hud-row-top">
+        <div class="hud-left">
+          <span class="badge user-badge"><span id="hud-gender-icon">👦</span> <strong id="hud-username">---</strong></span>
+          <span class="badge coin-badge">
+            <img id="hud-coin-icon" class="pixel-icon sm" alt="xu" />
+            <strong id="hud-coins">0</strong> xu
+          </span>
+          <span class="badge season-badge season-spring" id="hud-season-badge" title="Chu kỳ 4 Mùa (Xuân – Hạ – Thu – Đông) đồng bộ máy chủ">
+            <span id="hud-season-text">🌸 Xuân</span>
+          </span>
+          <span class="badge weather-badge" id="hud-weather-badge" title="Thời tiết đồng bộ máy chủ — Trời mưa tự động tưới toàn bộ ô đất!">
+            <img id="hud-weather-icon" class="pixel-icon sm" alt="weather" />
+            <span id="hud-weather-text">Nắng</span>
+          </span>
+          <span class="badge hazard-badge hidden" id="hud-hazard-badge" title="Cảnh báo thời tiết khắc nghiệt theo mùa">🔥 ---</span>
+          <span class="badge hot-badge" id="hud-hot-badge" title="Mặt hàng đang được +25% tại Chợ Làng">🔥 ---</span>
+          <span class="badge food-buff-badge hidden" id="hud-food-buff" title="Buff món ăn Bếp Quê đang kích hoạt">🍲 ---</span>
+          <span class="badge pest-alert-badge hidden" id="hud-pest-alert" title="Cảnh báo sâu ăn lá! Bấm để chạy tới ô bị sâu!">🐛 0 ô có sâu!</span>
+          <span class="badge event-alert-badge hidden" id="hud-event-badge" title="Có sự kiện ngẫu nhiên mới! Bấm hoặc nhấn phím [V] để xử lý!">✨ Sự kiện! [V]</span>
+          <span class="badge flash-badge hidden" id="hud-flash-badge" title="Phiên thu mua chớp nhoáng ×1.8 tại Chợ Làng!">⚡ ---</span>
+          <span class="badge luck-badge hidden" id="hud-luck-badge" title="Buff May Mắn +15% tỉ lệ Nông Sản Vàng!">🍀 ---</span>
+          <span class="badge helper-badge hidden" id="hud-helper-badge" title="Trợ lý tự động tuần tra nông trại của bạn!">🤖 ---</span>
+          <span class="badge trader-badge" id="hud-trader-badge" title="Thương Lái Bí Ẩn đổi hàng mỗi 150 giây! Bấm hoặc nhấn [U] để săn Hộp Mù!">🧙 Thương Lái</span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-map" class="pixel-btn small" type="button" title="Mở bản đồ toàn cảnh (Phím M)">🗺️</button>
+          <button id="btn-time" class="pixel-btn small" type="button" title="Đổi ánh sáng">🌤️ Tự động</button>
+          <button id="btn-sound" class="pixel-btn small" type="button" title="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-backup" class="pixel-btn backup-btn small" type="button" title="Sao lưu &amp; Khôi phục nông trại (Chống mất dữ liệu trên Render Free Tier)">💾</button>
+          <button id="btn-open-visit" class="pixel-btn visit-btn small" type="button" title="Ghé thăm vườn bạn bè, tưới hộ cây, bắt sâu &amp; thả tim lưu Sổ Khách (Phím Y)">
+            <img id="hud-visit-icon" class="pixel-icon sm" alt="visit" />
+            <span>Thăm Vườn</span>
+            <span id="visit-badge" class="pill-badge hidden">0</span>
+            <kbd class="hud-kbd">Y</kbd>
+          </button>
+          <button id="btn-open-fair" class="pixel-btn fair-btn small" type="button" title="Mở Chợ Phiên Liên Làng, Thương Lái Bí Ẩn &amp; Gửi Quà Bạn Bè (Phím U)">
+            <img id="hud-fair-icon" class="pixel-icon sm" alt="fair" />
+            <span>Chợ Phiên</span>
+            <span id="fair-badge" class="pill-badge hidden">0</span>
+            <kbd class="hud-kbd">U</kbd>
+          </button>
+          <button id="btn-open-shop" class="pixel-btn accent small" type="button">
+            <img id="hud-shop-icon" class="pixel-icon sm" alt="shop" />
+            <span>Chợ Làng</span>
+            <span id="shop-badge" class="pill-badge hidden">0</span>
+          </button>
+          <button id="btn-logout" class="pixel-btn small" type="button">Đăng xuất</button>
+        </div>
+      </div>
+
+      <!-- HÀNG 2 & 3: THANH SỔ TAY & TRẠM NÔNG TRẠI (LƯỚI 5×2 RỘNG RÃI, KHÔNG CẮT CHỮ) -->
+      <nav class="hud-row hud-row-dock hud-dock-10" aria-label="Menu Sổ Tay Nông Trại">
+        <button id="btn-festival" class="pixel-btn festival-btn small dock-btn" type="button" title="Mở Lễ Hội Nông Sản Theo Mùa (Phím L)">
+          <img id="hud-festival-icon" class="pixel-icon sm" alt="festival" />
+          <span id="hud-festival-text" class="dock-label">Lễ Hội</span>
+          <kbd class="hud-kbd">L</kbd>
+        </button>
+        <button id="btn-orders" class="pixel-btn order-btn small dock-btn" type="button" title="Mở Bảng Đơn Đặt Hàng Dân Làng (Phím Q)">
+          <img id="hud-order-icon" class="pixel-icon sm" alt="orders" />
+          <span id="hud-order-text" class="dock-label">Đơn (3)</span>
+          <kbd class="hud-kbd">Q</kbd>
+        </button>
+        <button id="btn-npcs" class="pixel-btn npc-btn small dock-btn" type="button" title="Mở Tình Làng Nghĩa Xóm — Tặng quà 5 dân làng mở Buff ẩn (Phím N)">
+          <img id="hud-npc-icon" class="pixel-icon sm" alt="npcs" />
+          <span id="hud-npc-text" class="dock-label">Dân Làng</span>
+          <kbd class="hud-kbd">N</kbd>
+        </button>
+        <button id="btn-pets" class="pixel-btn pet-btn small dock-btn" type="button" title="Mở Ổ Thú Cưng — Cậu Vàng &amp; Mèo Mướp (Phím P)">
+          <img id="hud-pet-icon" class="pixel-icon sm" alt="pets" />
+          <span id="hud-pet-text" class="dock-label">Thú Cưng</span>
+          <kbd class="hud-kbd">P</kbd>
+        </button>
+        <button id="btn-workshop" class="pixel-btn workshop-btn small dock-btn" type="button" title="Mở Xưởng Chế Biến &amp; Bếp Quê (Phím C)">
+          <img id="hud-workshop-icon" class="pixel-icon sm" alt="workshop" />
+          <span id="hud-workshop-text" class="dock-label">Bếp Quê</span>
+          <kbd class="hud-kbd">C</kbd>
+        </button>
+        <button id="btn-debts" class="pixel-btn debt-btn small dock-btn" type="button" title="Mở Sổ Tay Nợ Môn &amp; Đóng Học Phí (Phím G)">
+          <img id="hud-debt-icon" class="pixel-icon sm" alt="debt" />
+          <span id="hud-debt-text" class="dock-label">Nợ: 5 môn</span>
+          <kbd class="hud-kbd">G</kbd>
+        </button>
+        <button id="btn-truck" class="pixel-btn truck-btn small dock-btn" type="button" title="Mở Thùng Gửi Hàng &amp; Xe Vận Chuyển (Phím T)">
+          <img id="hud-truck-icon" class="pixel-icon sm" alt="truck" />
+          <span id="hud-truck-text" class="dock-label">Xe: Sẵn sàng</span>
+          <kbd class="hud-kbd">T</kbd>
+        </button>
+        <button id="btn-hire" class="pixel-btn hire-btn small dock-btn" type="button" title="Thuê Nông Dân / Sinh Viên Làm Thêm &amp; Nhận Lương Làm Thêm (Phím H)">
+          <img id="hud-hire-icon" class="pixel-icon sm" alt="hire" />
+          <span id="hud-hire-text" class="dock-label">Thuê SV</span>
+          <kbd class="hud-kbd">H</kbd>
+        </button>
+        <button id="btn-compendium" class="pixel-btn compendium-btn small dock-btn" type="button" title="Mở Sổ Tay Bộ Sưu Tập, Thành Tựu &amp; Trang Trí (Phím B)">
+          <img id="hud-compendium-icon" class="pixel-icon sm" alt="book" />
+          <span id="hud-compendium-text" class="dock-label">Sổ Tay</span>
+          <kbd class="hud-kbd">B</kbd>
+        </button>
+        <button id="btn-stats" class="pixel-btn small dock-btn" type="button" title="Xem Thống Kê &amp; Hạng Nông Trại (Phím K)">
+          <img id="hud-stats-icon" class="pixel-icon sm" alt="stats" />
+          <span class="dock-label">Thống kê</span>
+          <kbd class="hud-kbd">K</kbd>
+        </button>
+      </nav>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="canvas-frame pixel-panel">
+        <canvas id="garden-canvas" width="672" height="480"></canvas>
+
+        <!-- MINI-MAP HUD OVERLAY -->
+        <div id="minimap-box" class="minimap-box" title="Bấm để phóng to bản đồ (Phím M)">
+          <canvas id="minimap-canvas" width="160" height="120"></canvas>
+          <span class="minimap-tag">MAP [M]</span>
+        </div>
+
+        <!-- INTERACT PROMPT -->
+        <div id="interact-prompt" class="interact-prompt hidden"></div>
+
+        <!-- HARVEST COMBO BANNER -->
+        <div id="combo-banner" class="combo-banner hidden"></div>
+
+        <!-- PLOT / ANIMAL TOOLTIP -->
+        <div id="plot-tooltip" class="plot-tooltip hidden"></div>
+      </div>
+
+      <div id="status-bar" class="status-bar">
+        Mẹo v23: Nhấn [H] thuê Sinh Viên KTX hoặc bạn bè làm thêm tự tưới/gieo/thu hoạch hộ vườn &amp; kiếm lương chia sẻ 60%!
+      </div>
+    </main>
+
+    <footer class="toolbar pixel-panel wood-bar">
+      <button class="tool-btn active" data-tool="seed_radish" title="Phím 1">
+        <span class="hotkey">1</span>
+        <img id="icon-tool-radish" class="pixel-icon md" alt="Củ cải" />
+        <span class="tool-name">Củ Cải</span>
+        <span class="tool-count" id="count-seed-radish">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="seed_carrot" title="Phím 2">
+        <span class="hotkey">2</span>
+        <img id="icon-tool-carrot" class="pixel-icon md" alt="Cà rốt" />
+        <span class="tool-name">Cà Rốt</span>
+        <span class="tool-count" id="count-seed-carrot">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="seed_strawberry" title="Phím 3 — Đặc sản Mùa Xuân!">
+        <span class="hotkey">3</span>
+        <img id="icon-tool-strawberry" class="pixel-icon md" alt="Dâu tây" />
+        <span class="tool-name">Dâu Tây</span>
+        <span class="tool-count" id="count-seed-strawberry">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="seed_pumpkin" title="Phím 4">
+        <span class="hotkey">4</span>
+        <img id="icon-tool-pumpkin" class="pixel-icon md" alt="Bí ngô" />
+        <span class="tool-name">Bí Ngô</span>
+        <span class="tool-count" id="count-seed-pumpkin">0</span>
+      </button>
+
+      <div class="tool-divider"></div>
+
+      <button class="tool-btn" data-tool="water" title="Phím 5">
+        <span class="hotkey">5</span>
+        <img id="icon-tool-water" class="pixel-icon md" alt="Tưới nước" />
+        <span class="tool-name">Bình Tưới</span>
+        <span class="tool-count" id="water-level-tag">Lv.1</span>
+      </button>
+
+      <button class="tool-btn" data-tool="harvest" title="Phím 6">
+        <span class="hotkey">6</span>
+        <img id="icon-tool-harvest" class="pixel-icon md" alt="Thu hoạch" />
+        <span class="tool-name">Thu Hoạch</span>
+        <span class="tool-count" id="basket-level-tag">Lv.1</span>
+      </button>
+
+      <button class="tool-btn" data-tool="fertilizer" title="Phím 7 — Rải phân giúp cây lớn nhanh x2">
+        <span class="hotkey">7</span>
+        <img id="icon-tool-fertilizer" class="pixel-icon md" alt="Phân bón" />
+        <span class="tool-name">Phân Bón</span>
+        <span class="tool-count" id="count-item-fertilizer">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="pesticide" title="Phím X — Xịt Thuốc Trừ Sâu diệt sâu &amp; bảo vệ cây suốt vụ">
+        <span class="hotkey">X</span>
+        <img id="icon-tool-pesticide" class="pixel-icon md" alt="Thuốc trừ sâu" />
+        <span class="tool-name">Thuốc Sâu</span>
+        <span class="tool-count" id="count-item-pesticide">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="shovel" title="Phím 8 — Nhổ bỏ cây đang trồng">
+        <span class="hotkey">8</span>
+        <img id="icon-tool-shovel" class="pixel-icon md" alt="Xẻng" />
+        <span class="tool-name">Xẻng</span>
+        <span class="tool-count">Dọn</span>
+      </button>
+
+      <div class="tool-divider"></div>
+
+      <button class="tool-btn" data-tool="feed" title="Phím 9 — Cho Gà, Cừu, Bò ăn">
+        <span class="hotkey">9</span>
+        <img id="icon-tool-feed" class="pixel-icon md" alt="Cám chăn nuôi" />
+        <span class="tool-name">Cho Ăn</span>
+        <span class="tool-count" id="count-item-feed">0</span>
+      </button>
+
+      <button class="tool-btn" data-tool="rod" title="Phím 0 — Cần Câu Cá (hoặc bấm phím F để câu ở Cầu Gỗ)">
+        <span class="hotkey">0</span>
+        <img id="icon-tool-rod" class="pixel-icon md" alt="Cần câu cá" />
+        <span class="tool-name">Cần Câu</span>
+        <span class="tool-count" id="rod-level-tag">Lv.1</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- VILLAGE MARKET MODAL (4 TABS) -->
+  <div id="shop-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card">
+      <div class="shop-header">
+        <h2>🏡 CHỢ LÀNG &amp; MỞ RỘNG NÔNG TRẠI</h2>
+        <button id="btn-close-shop" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+
+      <div class="market-tabs market-tabs-4">
+        <button type="button" class="market-tab-btn active" data-market-tab="buy">🌱 Hạt &amp; Cám</button>
+        <button type="button" class="market-tab-btn" data-market-tab="livestock">🐄 Thú &amp; Cá</button>
+        <button type="button" class="market-tab-btn" data-market-tab="sell">🧺 Thu Mua</button>
+        <button type="button" class="market-tab-btn" data-market-tab="expand">🏗️ Mở Rộng</button>
+      </div>
+
+      <!-- TAB 1: BUY SEEDS, FERTILIZER & FEED -->
+      <div id="market-panel-buy" class="market-panel">
+        <div id="shop-buy-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 2: BUY LIVESTOCK & FISH FRY -->
+      <div id="market-panel-livestock" class="market-panel hidden">
+        <div class="expand-subhead">🐄 Chuồng Trại Phía Tây</div>
+        <div id="pasture-status-banner" class="hot-banner"></div>
+        <div id="shop-livestock-list" class="shop-list"></div>
+
+        <div class="expand-subhead" style="margin-top: 14px;">🐟 Cá Giống — Ao Cá Phía Bắc</div>
+        <div id="pond-status-banner" class="hot-banner"></div>
+        <div id="shop-fish-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 3: SELL CROPS & ANIMAL PRODUCTS -->
+      <div id="market-panel-sell" class="market-panel hidden">
+        <div id="market-hot-banner" class="hot-banner"></div>
+        <div id="sell-all-bar" class="sell-all-bar">
+          <button id="btn-sell-all-normal" class="pixel-btn primary small" type="button">💰 Bán Nhanh Hàng Thường (Giữ Vàng ✨)</button>
+          <button id="btn-sell-all-golden" class="pixel-btn accent small" type="button">✨ Bán Sạch Cả Hàng Vàng</button>
+        </div>
+        <div class="expand-subhead">🥕 Rau Củ Trong Kho</div>
+        <div id="shop-sell-list" class="shop-list"></div>
+        <div class="expand-subhead" style="margin-top: 12px;">🥚 Trứng • Len • Sữa</div>
+        <div id="shop-sell-prod-list" class="shop-list"></div>
+        <div class="expand-subhead" style="margin-top: 12px;">🐟 Cá Tươi &amp; Cá Vàng</div>
+        <div id="shop-sell-fish-list" class="shop-list"></div>
+        <div class="expand-subhead" style="margin-top: 12px;">🧀 Đặc Sản Xưởng Chế Biến</div>
+        <div id="shop-sell-artisan-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 4: EXPANSION ZONES & WATERING CAN UPGRADES -->
+      <div id="market-panel-expand" class="market-panel hidden">
+        <div class="expand-subhead">💧 Nâng Cấp Dụng Cụ</div>
+        <div id="shop-upgrade-list" class="shop-list"></div>
+        <div class="expand-subhead" style="margin-top: 12px;">🗺️ Sổ Đỏ &amp; Mở Rộng Nông Trại</div>
+        <div id="shop-expand-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARN / HAY TROUGH MANAGER MODAL -->
+  <div id="barn-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card">
+      <div class="shop-header">
+        <h2>🐄 MÁNG CỎ &amp; QUẢN LÝ CHUỒNG TRẠI</h2>
+        <button id="btn-close-barn" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+      <div id="barn-summary" class="hot-banner"></div>
+      <div class="barn-quick-actions">
+        <button id="btn-feed-all-feed" class="pixel-btn primary small" type="button">🌾 Đổ Cám cả đàn</button>
+        <button id="btn-feed-all-radish" class="pixel-btn primary small" type="button">🥕 Cho ăn Củ Cải (×1.5!)</button>
+        <button id="btn-collect-all-animals" class="pixel-btn accent small" type="button">🧺 Thu hoạch tất cả</button>
+        <button id="btn-barn-buy-more" class="pixel-btn small" type="button">🛒 Mua thêm con giống</button>
+      </div>
+      <div id="barn-animal-list" class="shop-list" style="margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- FISH POND MANAGER MODAL (V9) -->
+  <div id="pond-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card">
+      <div class="shop-header">
+        <h2>🐟 QUẢN LÝ AO CÁ PHÍA BẮC</h2>
+        <button id="btn-close-pond" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+      <div id="pond-summary" class="hot-banner"></div>
+      <div class="barn-quick-actions">
+        <button id="btn-pond-start-fishing" class="pixel-btn accent small" type="button">🎣 Quăng Cần Câu [F]</button>
+        <button id="btn-feed-all-fish" class="pixel-btn primary small" type="button">💧 Rải Cám Cá cả ao</button>
+        <button id="btn-feed-all-fish-radish" class="pixel-btn primary small" type="button">🥕 Cho ăn Củ Cải (×1.5!)</button>
+        <button id="btn-collect-all-fish" class="pixel-btn accent small" type="button">🧺 Kéo lưới tất cả</button>
+        <button id="btn-pond-buy-more" class="pixel-btn small" type="button">🛒 Thả thêm cá giống</button>
+      </div>
+      <div id="pond-fish-list" class="shop-list" style="margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE FISHING MINI-GAME MODAL (V9) -->
+  <div id="fishing-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card fishing-card">
+      <div class="shop-header">
+        <h2>🎣 CÂU CÁ AO BẮC</h2>
+        <button id="btn-close-fishing" class="pixel-btn small" type="button">✕ Nghỉ câu</button>
+      </div>
+      <div id="fishing-rod-banner" class="hot-banner"></div>
+      <div class="fishing-canvas-wrap">
+        <canvas id="fishing-canvas" width="380" height="170"></canvas>
+      </div>
+      <div id="fishing-status" class="fishing-status">Đang thả câu...</div>
+      <div id="fishing-result-card" class="fishing-result-card hidden"></div>
+      <div class="fishing-actions">
+        <button id="btn-fishing-action" class="pixel-btn primary full" type="button">🎣 KÉO CẦN! [SPACE]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PEST CATCHING MINI-GAME MODAL (V14) -->
+  <div id="pest-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card pest-card">
+      <div class="shop-header">
+        <h2>🐛 BẮT SÂU BẢO VỆ CÂY</h2>
+        <button id="btn-close-pest" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+      <div id="pest-info-banner" class="hot-banner">
+        <span>⚠️ Nếu hết giờ sâu sẽ ăn sạch cây (mất cả giống lẫn rau)!</span>
+        <span>Bấm hụt: -10s</span>
+      </div>
+      <div class="fishing-canvas-wrap">
+        <canvas id="pest-canvas" width="380" height="170"></canvas>
+      </div>
+      <div id="pest-status" class="fishing-status">Nhấn SPACE đúng vùng xanh để tóm sâu!</div>
+      <div id="pest-result-card" class="fishing-result-card hidden"></div>
+      <div class="fishing-actions">
+        <button id="btn-pest-catch" class="pixel-btn primary full" type="button">🎯 BẮT SÂU NGAY! [SPACE]</button>
+        <button id="btn-pest-spray" class="pixel-btn accent" type="button" title="Dùng 1 bình Thuốc Trừ Sâu để diệt sâu &amp; bảo vệ cây ngay lập tức">🧴 Thuốc Sâu (<span id="pest-modal-spray-count">0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANDOM STUDENT STORY EVENT MODAL (Key V) — V16 -->
+  <div id="event-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card event-card">
+      <div class="shop-header">
+        <h2 id="event-modal-title">✨ SỰ KIỆN NGẪU NHIÊN</h2>
+        <button id="btn-close-event" class="pixel-btn small" type="button">✕ Để sau [V]</button>
+      </div>
+      <div id="event-timer-banner" class="hot-banner"></div>
+      <div id="event-desc-box" class="event-desc-box"></div>
+      <div class="event-choices">
+        <button id="btn-event-choice-a" class="event-choice-card choice-a" type="button">
+          <div class="event-choice-head" id="event-choice-a-label">Lựa chọn A</div>
+          <div class="event-choice-meta" id="event-choice-a-desc">...</div>
+        </button>
+        <button id="btn-event-choice-b" class="event-choice-card choice-b" type="button">
+          <div class="event-choice-head" id="event-choice-b-label">Lựa chọn B</div>
+          <div class="event-choice-meta" id="event-choice-b-desc">...</div>
+        </button>
+        <button id="btn-event-choice-c" class="event-choice-card choice-c hidden" type="button">
+          <div class="event-choice-head" id="event-choice-c-label">Lựa chọn C</div>
+          <div class="event-choice-meta" id="event-choice-c-desc">...</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERY TRUCK & SHIPPING BIN MODAL (V7) -->
+  <div id="shipping-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card">
+      <div class="shop-header">
+        <h2>🚚 BẾN XE VẬN CHUYỂN &amp; BÁN SỈ</h2>
+        <button id="btn-close-shipping" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+
+      <div id="ship-truck-banner" class="hot-banner"></div>
+
+      <!-- STATE A: TRUCK READY AT DOCK -->
+      <div id="ship-ready-panel">
+        <div class="barn-quick-actions" style="margin-bottom: 10px;">
+          <button id="btn-ship-autofill" class="pixel-btn primary small" type="button">📦 Chất đầy xe (ưu tiên giá cao)</button>
+          <button id="btn-ship-clear" class="pixel-btn small" type="button">↺ Bỏ chọn hết</button>
+          <button id="btn-ship-upgrade-link" class="pixel-btn accent small" type="button">⬆️ Nâng cấp Xe</button>
+        </div>
+
+        <div id="ship-item-list" class="shop-list"></div>
+
+        <div id="ship-summary-box" class="ship-summary-box"></div>
+        <button id="btn-dispatch-truck" class="pixel-btn primary full" type="button" disabled>🚚 Xuất Phát Giao Hàng</button>
+      </div>
+
+      <!-- STATE B: TRUCK IN TRANSIT -->
+      <div id="ship-transit-panel" class="hidden">
+        <div class="transit-box">
+          <div id="ship-transit-title" class="transit-title">🚚 Xe đang chạy ra chợ tỉnh...</div>
+          <div class="transit-bar-wrap">
+            <div id="ship-transit-bar" class="transit-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div id="ship-transit-meta" class="transit-meta"></div>
+        </div>
+        <div id="ship-transit-manifest" class="shop-list" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- STATE C: TRUCK ARRIVED WITH PAYOUT -->
+      <div id="ship-arrived-panel" class="hidden">
+        <div class="arrived-box">
+          <div class="arrived-title">🎉 XE VẬN CHUYỂN ĐÃ VỀ BẾN!</div>
+          <div id="ship-arrived-meta" class="arrived-meta"></div>
+          <button id="btn-claim-shipment" class="pixel-btn accent full" type="button" style="margin-top: 10px;">💰 Nhận Tiền Chuyến Hàng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEASONAL HARVEST FESTIVAL MODAL (Key L) — V13 -->
+  <div id="festival-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card festival-card">
+      <div class="shop-header">
+        <h2>🏆 LỄ HỘI NÔNG SẢN 4 MÙA</h2>
+        <button id="btn-close-festival" class="pixel-btn small" type="button">✕ Đóng [L]</button>
+      </div>
+      <div id="festival-season-banner" class="hot-banner"></div>
+      <div id="festival-result-banner" class="diploma-box hidden"></div>
+      <div id="festival-submit-section">
+        <div class="expand-subhead">🧺 Chọn 1 Nông Sản / Đặc Sản Trong Kho Để Dự Thi</div>
+        <div class="shop-item-meta" style="margin-bottom:8px;">Mốc thưởng: 🥉 Đồng (≥50đ: +120 xu) • 🥈 Bạc (≥130đ: +260 xu + Dâu + Canh) • 🥇 Cúp Vàng (≥260đ: +500 xu + 3 Bí Ngô!)</div>
+        <div id="festival-item-list" class="shop-list"></div>
+      </div>
+      <div id="festival-history-wrap" style="margin-top:12px;">
+        <div class="expand-subhead">📜 Bảng Vàng Thành Tích Các Mùa</div>
+        <div id="festival-history-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VILLAGE DAILY ORDERS BOARD MODAL (Key Q) — V12 -->
+  <div id="orders-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card orders-card">
+      <div class="shop-header">
+        <h2>📋 BẢNG ĐƠN ĐẶT HÀNG DÂN LÀNG</h2>
+        <button id="btn-close-orders" class="pixel-btn small" type="button">✕ Đóng [Q]</button>
+      </div>
+      <div id="orders-streak-banner" class="hot-banner"></div>
+      <div id="orders-list" class="debt-list"></div>
+    </div>
+  </div>
+
+  <!-- VILLAGE NPC FRIENDSHIP & GIFTING MODAL (Key N) — V20 -->
+  <div id="npc-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card npc-modal-card">
+      <div class="shop-header">
+        <h2>❤️ TÌNH LÀNG NGHĨA XÓM — THÂN THIẾT DÂN LÀNG</h2>
+        <button id="btn-close-npc" class="pixel-btn small" type="button">✕ Đóng [N]</button>
+      </div>
+      <div id="npc-summary-banner" class="hot-banner"></div>
+      <div id="npc-list" class="debt-list"></div>
+    </div>
+  </div>
+
+  <!-- INTER-VILLAGE FAIR, MYSTERY TRADER & PLAYER GIFTING MODAL (Key U) — V21 -->
+  <div id="fair-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card fair-modal-card">
+      <div class="shop-header">
+        <h2>🎪 CHỢ PHIÊN LIÊN LÀNG &amp; THƯƠNG LÁI BÍ ẨN</h2>
+        <button id="btn-close-fair" class="pixel-btn small" type="button">✕ Đóng [U]</button>
+      </div>
+
+      <div class="market-tabs" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="market-tab-btn active" data-fair-tab="trader">🧙 Thương Lái Bí Ẩn</button>
+        <button type="button" class="market-tab-btn" data-fair-tab="market">🎪 Chợ Phiên Người Chơi</button>
+        <button type="button" class="market-tab-btn" data-fair-tab="gifts">🎁 Quà Bạn Bè <span id="fair-tab-gift-cnt"></span></button>
+      </div>
+
+      <!-- TAB 1: MYSTERY WANDERING TRADER -->
+      <div id="fair-panel-trader" class="market-panel">
+        <div id="trader-timer-banner" class="hot-banner"></div>
+        <div id="trader-deals-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 2: PLAYER-TO-PLAYER FAIR MARKET -->
+      <div id="fair-panel-market" class="market-panel hidden">
+        <div id="fair-market-banner" class="hot-banner"></div>
+        <div class="fair-form-box">
+          <div class="expand-subhead" style="margin-bottom:6px;">📦 Đăng Bán Hàng Lên Chợ Phiên (Phí sàn 5%)</div>
+          <div class="fair-form-row">
+            <select id="fair-list-item" class="fair-input"></select>
+            <input id="fair-list-qty" class="fair-input fair-num" type="number" min="1" max="50" value="1" title="Số lượng" />
+            <input id="fair-list-price" class="fair-input fair-num" type="number" min="5" max="99999" value="25" title="Tổng giá bán (xu)" />
+            <button id="btn-fair-create" class="pixel-btn primary small" type="button">🎪 Đăng Bán</button>
+          </div>
+          <div id="fair-price-hint" class="shop-item-meta" style="margin-top:4px;">Chọn vật phẩm từ kho để xem khung giá gợi ý.</div>
+        </div>
+        <div class="expand-subhead" style="margin-top:10px;">🛍️ Gian Hàng Đang Bày Bán</div>
+        <div id="fair-listings-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 3: PLAYER-TO-PLAYER GIFTING & INBOX -->
+      <div id="fair-panel-gifts" class="market-panel hidden">
+        <div id="fair-gift-banner" class="hot-banner"></div>
+        <div class="workshop-queue-head" style="margin-bottom:6px;">
+          <span class="expand-subhead" style="margin:0;">📬 Hộp Thư Quà Chờ Nhận</span>
+          <button id="btn-claim-all-gifts" class="pixel-btn accent small hidden" type="button">🎁 Nhận Tất Cả!</button>
+        </div>
+        <div id="fair-inbox-list" class="shop-list" style="margin-bottom:12px;"></div>
+
+        <div class="fair-form-box">
+          <div class="expand-subhead" style="margin-bottom:6px;">💌 Gửi Hộp Quà Tiếp Tế Cho Nông Dân Khác (+15 xu tương trợ!)</div>
+          <div class="fair-form-row">
+            <input id="gift-target-user" class="fair-input" list="other-players-datalist" placeholder="Tên tài khoản nhận..." maxlength="20" />
+            <datalist id="other-players-datalist"></datalist>
+            <select id="gift-item-select" class="fair-input"></select>
+            <input id="gift-qty-input" class="fair-input fair-num" type="number" min="1" max="5" value="1" title="Số lượng (1–5)" />
+          </div>
+          <div class="fair-form-row" style="margin-top:6px;">
+            <input id="gift-note-input" class="fair-input" style="flex:1;" maxlength="80" placeholder="Lời nhắn kèm theo (vd: Tặng bạn ít rau trả nợ môn nhé!)" />
+            <button id="btn-send-player-gift" class="pixel-btn accent small" type="button">💌 Gửi Quà Ngay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEIGHBOR FARM VISIT, HELPER & GUESTBOOK MODAL (Key Y) — V22 -->
+  <div id="visit-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card visit-modal-card">
+      <div class="shop-header">
+        <h2>🏡 KHÁCH THAM QUAN VƯỜN BẠN BÈ &amp; SỔ KHÁCH</h2>
+        <button id="btn-close-visit" class="pixel-btn small" type="button">✕ Đóng [Y]</button>
+      </div>
+
+      <div class="market-tabs" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="market-tab-btn active" data-visit-tab="directory">🏘️ Hàng Xóm</button>
+        <button type="button" class="market-tab-btn" data-visit-tab="farm">🌾 Tham Quan Vườn</button>
+        <button type="button" class="market-tab-btn" data-visit-tab="guestbook">📖 Sổ Khách <span id="visit-tab-likes-cnt"></span></button>
+      </div>
+
+      <!-- TAB 1: NEIGHBOR DIRECTORY -->
+      <div id="visit-panel-directory" class="market-panel">
+        <div id="visit-dir-banner" class="hot-banner"></div>
+        <div id="visit-directory-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 2: LIVE NEIGHBOR FARM VIEWER & HELPER -->
+      <div id="visit-panel-farm" class="market-panel hidden">
+        <div id="visit-farm-empty" class="shop-item">
+          <div class="shop-item-meta">Hãy chọn một nông dân ở tab <strong>🏘️ Hàng Xóm</strong> (hoặc từ Bảng Xếp Hạng) để ghé thăm nông trại của họ!</div>
+        </div>
+        <div id="visit-farm-content" class="hidden">
+          <div id="visit-host-banner" class="hot-banner"></div>
+          <div class="visit-canvas-wrap">
+            <canvas id="neighbor-farm-canvas" width="360" height="210"></canvas>
+          </div>
+          <div id="visit-host-chips" class="debt-buff-chips" style="margin:8px 0;"></div>
+
+          <div class="fair-form-box" style="margin-top:8px;">
+            <div class="fair-form-row" style="margin-bottom:8px;">
+              <input id="visit-note-input" class="fair-input" style="flex:1;" maxlength="80" placeholder="Lời nhắn để lại Sổ Khách (tùy chọn, vd: Tưới hộ bạn mấy luống cải nha!)" />
+            </div>
+            <div class="barn-quick-actions">
+              <button id="btn-visit-water" class="pixel-btn primary small" type="button">💧 Tưới Hộ Vườn (+20 xu)</button>
+              <button id="btn-visit-pest" class="pixel-btn accent small" type="button">🐛 Bắt Sâu Hộ (+25 xu)</button>
+              <button id="btn-visit-like" class="pixel-btn npc-btn small" type="button">❤️ Thả Tim Vườn (+10 xu)</button>
+              <button id="btn-visit-gift-jump" class="pixel-btn fair-btn small" type="button">💌 Gửi Quà Bạn Này</button>
+              <button id="btn-visit-refresh" class="pixel-btn small" type="button">🔄 Làm mới</button>
+            </div>
+          </div>
+
+          <div class="expand-subhead" style="margin-top:10px;">📜 Khách Ghé Thăm Gần Đây Của Vườn Này</div>
+          <div id="visit-host-guests" class="shop-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MY GUESTBOOK -->
+      <div id="visit-panel-guestbook" class="market-panel hidden">
+        <div id="visit-my-banner" class="hot-banner"></div>
+        <div id="visit-my-guestbook" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIRE FARMERS / PART-TIME STUDENTS MODAL (Key H) — V23 -->
+  <div id="hire-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card hire-modal-card">
+      <div class="shop-header">
+        <h2>👷 TRẠM THUÊ NÔNG DÂN &amp; SINH VIÊN LÀM THÊM</h2>
+        <button id="btn-close-hire" class="pixel-btn small" type="button">✕ Đóng [H]</button>
+      </div>
+
+      <div id="hire-top-banner" class="hot-banner"></div>
+
+      <div class="market-tabs" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="market-tab-btn active" data-hire-tab="npc">🧑‍🌾 Đội Sinh Viên KTX</button>
+        <button type="button" class="market-tab-btn" data-hire-tab="player">🎓 Thuê Sinh Viên Khác</button>
+        <button type="button" class="market-tab-btn" data-hire-tab="active">💰 Đang Thuê &amp; Lương <span id="hire-tab-wage-cnt"></span></button>
+      </div>
+
+      <!-- TAB 1: NPC KTX PART-TIME STUDENTS -->
+      <div id="hire-panel-npc" class="market-panel">
+        <div class="fair-form-box" style="margin-bottom:10px;">
+          <div class="fair-form-row">
+            <span class="shop-item-meta"><strong>🌱 Hạt ưu tiên cho gói Gieo Hạt:</strong></span>
+            <select id="hire-npc-seed" class="fair-input">
+              <option value="">Tự động chọn hạt còn trong kho</option>
+              <option value="radish">Củ Cải Đỏ</option>
+              <option value="carrot">Cà Rốt</option>
+              <option value="strawberry">Dâu Tây Ngọt</option>
+              <option value="pumpkin">Bí Ngô</option>
+            </select>
+          </div>
+        </div>
+        <div id="hire-npc-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 2: HIRE OTHER REAL STUDENT PLAYERS -->
+      <div id="hire-panel-player" class="market-panel hidden">
+        <div class="fair-form-box" style="margin-bottom:10px;">
+          <div class="expand-subhead" style="margin-bottom:6px;">🎓 Thuê sinh viên khác làm thêm trong vườn của bạn (Bạn ấy nhận 60% tiền công!)</div>
+          <div class="fair-form-row">
+            <span class="shop-item-meta"><strong>Công việc:</strong></span>
+            <select id="hire-player-role" class="fair-input">
+              <option value="allround">🌟 Đa Năng (Tưới + Thu hoạch + Bắt sâu)</option>
+              <option value="water">💧 Chuyên Tưới Cây &amp; Bắt Sâu</option>
+              <option value="harvest">🧺 Chuyên Thu Hoạch Rau Chín</option>
+              <option value="plant">🌱 Chuyên Gieo Hạt Ô Trống</option>
+              <option value="livestock">🐄 Chuyên Chăm Chuồng &amp; Ao Cá</option>
+            </select>
+            <select id="hire-player-seed" class="fair-input">
+              <option value="">Hạt tự động (nếu gieo)</option>
+              <option value="radish">Ưu tiên Củ Cải Đỏ</option>
+              <option value="carrot">Ưu tiên Cà Rốt</option>
+              <option value="strawberry">Ưu tiên Dâu Tây</option>
+              <option value="pumpkin">Ưu tiên Bí Ngô</option>
+            </select>
+          </div>
+        </div>
+        <div id="hire-player-list" class="shop-list"></div>
+      </div>
+
+      <!-- TAB 3: ACTIVE CONTRACTS & MY PART-TIME WAGES -->
+      <div id="hire-panel-active" class="market-panel hidden">
+        <div class="expand-subhead">👷 Nhân Công Đang Làm Việc Trong Vườn</div>
+        <div id="hire-active-list" class="shop-list" style="margin-bottom:14px;"></div>
+
+        <div class="workshop-queue-head" style="margin-bottom:6px;">
+          <span class="expand-subhead" style="margin:0;">💵 Hộp Lương Làm Thêm Của Bạn</span>
+          <button id="btn-claim-wages" class="pixel-btn accent small hidden" type="button">💰 Nhận Lương Ngay!</button>
+        </div>
+        <div id="hire-wage-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPANION PET HOUSE MODAL (Key P) — V12 -->
+  <div id="pets-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card pets-card">
+      <div class="shop-header">
+        <h2>🐾 Ổ THÚ CƯNG ĐỒNG HÀNH</h2>
+        <button id="btn-close-pets" class="pixel-btn small" type="button">✕ Đóng [P]</button>
+      </div>
+      <div id="pets-status-banner" class="hot-banner"></div>
+      <div id="pets-list" class="debt-list"></div>
+    </div>
+  </div>
+
+  <!-- ARTISAN WORKSHOP & COUNTRY KITCHEN MODAL (Key C) — V11 -->
+  <div id="workshop-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card workshop-card">
+      <div class="shop-header">
+        <h2>🍳 XƯỞNG CHẾ BIẾN &amp; BẾP QUÊ</h2>
+        <button id="btn-close-workshop" class="pixel-btn small" type="button">✕ Đóng [C]</button>
+      </div>
+
+      <div id="workshop-status-banner" class="hot-banner"></div>
+
+      <!-- ACTIVE CRAFTING QUEUE -->
+      <div id="workshop-queue-section" class="workshop-queue-section">
+        <div class="workshop-queue-head">
+          <span class="expand-subhead" style="margin:0;">🔥 Lò Đang Chế Biến</span>
+          <button id="btn-collect-all-crafts" class="pixel-btn accent small hidden" type="button">🧺 Lấy hết món xong!</button>
+        </div>
+        <div id="workshop-queue-list" class="shop-list"></div>
+      </div>
+
+      <!-- SUB-TABS: ARTISAN GOODS vs COUNTRY DISHES -->
+      <div class="market-tabs" style="grid-template-columns: 1fr 1fr; margin-top: 12px;">
+        <button type="button" class="market-tab-btn active" data-workshop-tab="artisan">🧀 Đặc Sản Bán Giá Cao</button>
+        <button type="button" class="market-tab-btn" data-workshop-tab="dish">🍲 Bếp Quê &amp; Món Buff</button>
+      </div>
+
+      <div id="workshop-panel-artisan" class="market-panel">
+        <div id="workshop-artisan-list" class="shop-list"></div>
+      </div>
+
+      <div id="workshop-panel-dish" class="market-panel hidden">
+        <div id="workshop-dish-buff-info" class="hot-banner" style="margin-bottom:10px;"></div>
+        <div id="workshop-dish-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSITY COURSE DEBT NOTEBOOK MODAL (Key G) — V10 -->
+  <div id="debt-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card debt-card">
+      <div class="shop-header">
+        <h2>🎓 HÒM THƯ — SỔ TAY NỢ MÔN ĐẠI HỌC</h2>
+        <button id="btn-close-debt" class="pixel-btn small" type="button">✕ Đóng [G]</button>
+      </div>
+
+      <div id="debt-progress-box" class="debt-progress-box"></div>
+      <div id="debt-diploma-box" class="diploma-box hidden"></div>
+      <div id="debt-startup-box" class="startup-box hidden"></div>
+      <div id="debt-course-list" class="debt-list"></div>
+    </div>
+  </div>
+
+  <!-- COLLECTION COMPENDIUM, ACHIEVEMENTS & DECORATIONS MODAL (Key B) — V17 -->
+  <div id="compendium-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card compendium-card">
+      <div class="shop-header">
+        <h2>📖 SỔ TAY BỘ SƯU TẬP &amp; THÀNH TỰU</h2>
+        <button id="btn-close-compendium" class="pixel-btn small" type="button">✕ Đóng [B]</button>
+      </div>
+      <div id="compendium-summary-banner" class="hot-banner"></div>
+      <div class="market-tabs market-tabs-4">
+        <button type="button" class="market-tab-btn active" data-comp-tab="daily">📅 Hằng Ngày [J]</button>
+        <button type="button" class="market-tab-btn" data-comp-tab="collection">📖 Sưu Tập</button>
+        <button type="button" class="market-tab-btn" data-comp-tab="achievements">🏅 Thành Tựu</button>
+        <button type="button" class="market-tab-btn" data-comp-tab="decorations">🌸 Trang Trí</button>
+      </div>
+      <div id="comp-panel-daily" class="market-panel">
+        <div id="daily-chest-box" class="startup-box" style="margin-bottom:10px;"></div>
+        <div id="comp-daily-list" class="debt-list"></div>
+      </div>
+      <div id="comp-panel-collection" class="market-panel hidden">
+        <div id="comp-collection-grid" class="compendium-grid"></div>
+      </div>
+      <div id="comp-panel-achievements" class="market-panel hidden">
+        <div id="comp-ach-list" class="debt-list"></div>
+      </div>
+      <div id="comp-panel-decorations" class="market-panel hidden">
+        <div id="comp-decor-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FARM STATISTICS & RANK MODAL (Key K) -->
+  <div id="stats-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card stats-card">
+      <div class="shop-header">
+        <h2>📊 THỐNG KÊ &amp; HẠNG NÔNG TRẠI</h2>
+        <button id="btn-close-stats" class="pixel-btn small" type="button">✕ Đóng [K]</button>
+      </div>
+      <div class="market-tabs" style="grid-template-columns: 1fr 1fr;">
+        <button type="button" class="market-tab-btn active" data-stats-tab="stats">📊 Thống Kê Cá Nhân</button>
+        <button type="button" class="market-tab-btn" data-stats-tab="leaderboard">🏆 Bảng Xếp Hạng</button>
+      </div>
+      <div id="stats-panel-stats">
+        <div id="stats-rank-box" class="rank-box"></div>
+        <div id="stats-grid" class="stats-grid"></div>
+      </div>
+      <div id="stats-panel-leaderboard" class="hidden">
+        <div id="leaderboard-list" class="shop-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD SAVE / RENDER FREE-TIER BACKUP MODAL (V23.1) -->
+  <div id="backup-modal" class="overlay hidden">
+    <div class="pixel-panel shop-card backup-modal-card">
+      <div class="shop-header">
+        <h2>💾 SAO LƯU &amp; KHÔI PHỤC NÔNG TRẠI (CLOUD / RENDER)</h2>
+        <button id="btn-close-backup" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+
+      <div id="backup-storage-banner" class="hot-banner"></div>
+
+      <div class="fair-form-box" style="margin-bottom:10px;">
+        <div class="expand-subhead" style="margin-bottom:6px;">☁️ Tự Động Sao Lưu Trên Trình Duyệt (Chống Mất Save Khi Render Ngủ)</div>
+        <div id="backup-local-info" class="shop-item-meta" style="margin-bottom:8px;">Đang kiểm tra bản sao lưu trên máy...</div>
+        <div class="barn-quick-actions">
+          <button id="btn-backup-save-now" class="pixel-btn primary small" type="button">💾 Lưu Ngay Vào Máy</button>
+          <button id="btn-backup-restore-local" class="pixel-btn accent small" type="button" disabled>☁️ Khôi Phục Bản Lưu Máy</button>
+        </div>
+      </div>
+
+      <div class="fair-form-box">
+        <div class="expand-subhead" style="margin-bottom:6px;">📁 Xuất / Nhập File Sao Lưu (.json) — Chuyển Giữa Máy Tính &amp; Render</div>
+        <div class="shop-item-meta" style="margin-bottom:8px;">Tải file <code>.json</code> về máy để giữ an toàn tuyệt đối hoặc chuyển tiến trình nông trại giữa bản chạy local và web Render!</div>
+        <div class="barn-quick-actions">
+          <button id="btn-backup-download" class="pixel-btn primary small" type="button">⬇️ Tải File Sao Lưu (.json)</button>
+          <button id="btn-backup-upload-trigger" class="pixel-btn accent small" type="button">⬆️ Nhập File Sao Lưu (.json)</button>
+          <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARDROBE (GENDER SWITCH) MODAL -->
+  <div id="wardrobe-modal" class="overlay hidden">
+    <div class="pixel-panel wardrobe-card">
+      <div class="shop-header">
+        <h2>🪞 TỦ ĐỒ NÔNG DÂN</h2>
+        <button id="btn-close-wardrobe" class="pixel-btn small" type="button">✕ Đóng</button>
+      </div>
+      <p class="wardrobe-desc">Chọn tạo hình nhân vật bạn muốn sử dụng trong nông trại:</p>
+      <div class="gender-grid">
+        <button type="button" class="gender-card" data-wardrobe-gender="male">
+          <canvas id="preview-wardrobe-male" class="farmer-preview" width="48" height="72"></canvas>
+          <span>👦 Nông dân Nam</span>
+        </button>
+        <button type="button" class="gender-card" data-wardrobe-gender="female">
+          <canvas id="preview-wardrobe-female" class="farmer-preview" width="48" height="72"></canvas>
+          <span>👧 Nông dân Nữ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN WORLD MAP MODAL (Key M) -->
+  <div id="map-modal" class="overlay hidden">
+    <div class="pixel-panel map-card">
+      <div class="shop-header">
+        <h2>🗺️ BẢN ĐỒ NÔNG TRẠI (40×30)</h2>
+        <button id="btn-close-map" class="pixel-btn small" type="button">✕ Đóng [M]</button>
+      </div>
+      <div class="large-map-wrap">
+        <canvas id="largemap-canvas" width="400" height="300"></canvas>
+      </div>
+      <div class="map-legend">
+        <span><i class="dot dot-player"></i> Bạn</span>
+        <span><i class="dot dot-ready"></i> Rau/Sản phẩm chín</span>
+        <span><i class="dot dot-dry"></i> Cây cần tưới</span>
+        <span><i class="dot dot-hungry"></i> Thú đói</span>
+        <span><i class="dot dot-debt"></i> Hòm Thư Nợ Môn</span>
+        <span><i class="dot dot-order"></i> Bảng Đơn Hàng</span>
+        <span><i class="dot dot-truck"></i> Xe Vận Chuyển</span>
+        <span><i class="dot dot-house"></i> Nhà / Chuồng / Chợ</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="textures.js"></script>
+  <script src="map.js"></script>
+  <script src="player.js"></script>
+  <script src="animals.js"></script>
+  <script src="pond.js"></script>
+  <script src="fishing.js"></script>
+  <script src="pest.js"></script>
+  <script src="pet.js"></script>
+  <script src="truck.js"></script>
+  <script src="weather.js"></script>
+  <script src="title.js"></script>
+  <script src="minimap.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

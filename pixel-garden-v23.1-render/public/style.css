@@ -1,0 +1,1938 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --wood-dark: #422614;
+  --wood-mid: #85522d;
+  --wood-light: #c98e5b;
+  --wood-pale: #e8be8e;
+  --cream: #fff6e3;
+  --cream-dark: #f0dfb9;
+  --green-btn: #5fb844;
+  --green-btn-dark: #3d8528;
+  --gold: #f5b82e;
+  --text: #3a2314;
+}
+
+body {
+  font-family: "Courier New", Consolas, monospace;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 16px,
+      transparent 16px,
+      transparent 32px
+    ),
+    radial-gradient(circle at top, #bde697 0%, #7bc74d 60%, #539432 100%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.pixel-icon, .farmer-preview {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: inline-block;
+  vertical-align: middle;
+}
+.pixel-icon.sm { width: 22px; height: 22px; }
+.pixel-icon.md { width: 34px; height: 34px; }
+.pixel-icon.lg { width: 56px; height: 56px; }
+
+.pixel-panel {
+  background: var(--cream);
+  border: 4px solid var(--wood-dark);
+  box-shadow:
+    inset 0 0 0 3px var(--wood-light),
+    inset 0 0 0 5px var(--wood-pale),
+    0 6px 0 rgba(42, 24, 12, 0.4);
+}
+
+.wood-bar {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #b87a4b 0px,
+      #b87a4b 6px,
+      #a86c3f 6px,
+      #a86c3f 8px
+    );
+  box-shadow:
+    inset 0 3px 0 #dea471,
+    inset 0 -3px 0 #7a4826,
+    0 6px 0 rgba(42, 24, 12, 0.4);
+}
+
+.pixel-btn {
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  padding: 7px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+  transition: transform 0.05s;
+}
+.pixel-btn:hover { filter: brightness(1.05); }
+.pixel-btn:active { transform: translateY(2px); box-shadow: none; }
+.pixel-btn.primary {
+  background: var(--green-btn);
+  color: #fff;
+  box-shadow: inset 0 2px 0 #82db4b, inset 0 -3px 0 var(--green-btn-dark);
+}
+.pixel-btn.accent {
+  background: var(--gold);
+  color: var(--wood-dark);
+  box-shadow: inset 0 2px 0 #ffe285, inset 0 -3px 0 #c98a12;
+}
+.pixel-btn.small { padding: 5px 9px; font-size: 12px; }
+.pixel-btn.full { width: 100%; padding: 11px; font-size: 15px; }
+.pixel-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.pill-badge {
+  background: #d93848;
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 2px solid var(--wood-dark);
+}
+
+/* OVERLAYS */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 24, 15, 0.64);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+/* AUTH CARD */
+.auth-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 22px;
+}
+.auth-header { text-align: center; margin-bottom: 14px; }
+.auth-header h1 { font-size: 24px; margin-top: 6px; color: var(--wood-dark); letter-spacing: 1px; }
+.subtitle { font-size: 12px; color: #705036; margin-top: 4px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.tab-btn {
+  font-family: inherit;
+  font-weight: bold;
+  padding: 8px;
+  border: 3px solid var(--wood-dark);
+  background: var(--cream-dark);
+  cursor: pointer;
+}
+.tab-btn.active { background: var(--wood-mid); color: #fff; }
+.field { display: block; margin-bottom: 11px; }
+.field span, .field-label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+.field input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 9px 10px;
+  border: 3px solid var(--wood-dark);
+  background: #fff;
+  outline: none;
+}
+.field input:focus { border-color: var(--green-btn-dark); }
+.error-msg {
+  background: #ffd7d7;
+  border: 2px solid #b82937;
+  color: #8f1622;
+  padding: 8px 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+.hint-text { margin-top: 12px; font-size: 12px; text-align: center; color: #6b4e37; }
+
+/* GENDER PICKER & WARDROBE */
+.gender-picker { margin-bottom: 12px; }
+.gender-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gender-card {
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 10px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.gender-card:hover { background: #fae8c3; }
+.gender-card.active {
+  background: #ffe08a;
+  border-color: #b82937;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.wardrobe-card { width: 100%; max-width: 400px; padding: 18px; }
+.wardrobe-desc { font-size: 13px; margin-bottom: 12px; color: #5c3f28; }
+
+/* GAME SHELL */
+#game-shell {
+  width: 100%;
+  max-width: 1020px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud {
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hud-left, .hud-right { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.badge {
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  padding: 5px 10px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: inset 0 -2px 0 var(--cream-dark);
+}
+
+.stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+.canvas-frame {
+  position: relative;
+  padding: 8px;
+  background: var(--wood-mid);
+}
+
+#garden-canvas {
+  display: block;
+  width: 672px;
+  max-width: calc(100vw - 44px);
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  border: 3px solid var(--wood-dark);
+}
+
+/* MINI-MAP IN TOP-RIGHT CORNER */
+.minimap-box {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--wood-dark);
+  border: 3px solid var(--wood-dark);
+  box-shadow: 0 0 0 2px var(--wood-pale), 0 4px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  z-index: 15;
+  line-height: 0;
+}
+#minimap-canvas {
+  display: block;
+  width: 140px;
+  height: 105px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.minimap-tag {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  background: rgba(42, 24, 12, 0.85);
+  color: #ffe285;
+  font-size: 9px;
+  font-weight: bold;
+  padding: 1px 4px;
+  line-height: 1.2;
+}
+
+.interact-prompt {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(42, 24, 12, 0.92);
+  color: #ffe285;
+  border: 2px solid var(--gold);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 16;
+  white-space: nowrap;
+}
+
+.plot-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(52, 31, 17, 0.94);
+  color: #fff6e3;
+  border: 2px solid var(--gold);
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  z-index: 18;
+}
+
+.status-bar {
+  background: rgba(255, 246, 227, 0.95);
+  border: 3px solid var(--wood-dark);
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: bold;
+  text-align: center;
+  min-width: 320px;
+  max-width: 100%;
+  box-shadow: 0 3px 0 rgba(42, 24, 12, 0.25);
+}
+
+/* TOOLBAR */
+.toolbar {
+  padding: 9px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tool-btn {
+  position: relative;
+  font-family: inherit;
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  padding: 5px 7px 5px;
+  min-width: 78px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--cream-dark);
+}
+.tool-btn:hover { background: #fffbef; }
+.tool-btn.active {
+  background: #ffe08a;
+  border-color: #b82937;
+  box-shadow: inset 0 0 0 2px #fff;
+  transform: translateY(-2px);
+}
+.hotkey { position: absolute; top: 3px; left: 5px; font-size: 10px; font-weight: bold; color: #7c5638; }
+.tool-name { font-size: 12px; font-weight: bold; }
+.tool-count { font-size: 11px; background: var(--wood-dark); color: #fff; padding: 1px 7px; border-radius: 2px; }
+.tool-divider { width: 4px; background: var(--wood-dark); margin: 4px 2px; opacity: 0.4; }
+
+/* SHOP MODAL */
+.shop-card { width: 100%; max-width: 690px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--wood-dark);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.shop-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 620px) { .shop-sections { grid-template-columns: 1fr; } }
+.shop-section { background: var(--cream-dark); border: 3px solid var(--wood-dark); padding: 10px; }
+.shop-section h3 { font-size: 15px; margin-bottom: 10px; }
+.shop-list { display: flex; flex-direction: column; gap: 8px; }
+.shop-item {
+  background: var(--cream);
+  border: 2px solid var(--wood-dark);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.shop-item-info { display: flex; align-items: center; gap: 8px; }
+.shop-item-title { font-weight: bold; font-size: 13px; }
+.shop-item-meta { font-size: 11px; color: #6b4e37; }
+.shop-item-actions { display: flex; gap: 5px; }
+
+/* LARGE WORLD MAP MODAL */
+.map-card { width: 100%; max-width: 460px; padding: 16px; }
+.large-map-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--wood-dark);
+  padding: 6px;
+  border: 3px solid var(--wood-dark);
+}
+#largemap-canvas {
+  display: block;
+  width: 400px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.map-legend {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #2b170b;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.dot-player { background: #ffffff; }
+.dot-ready { background: #ffe64d; }
+.dot-dry { background: #5cc8ff; }
+.dot-house { background: #e85d52; }
+.dot-wardrobe { background: #f0b84d; }
+
+/* V5 MARKET TABS, HOT PRICE & EXPANSION */
+.hot-badge {
+  background: #fff0d4;
+  border-color: #c96a12;
+  color: #8f2d0c;
+  font-size: 12.5px;
+  font-weight: bold;
+}
+
+.market-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 540px) {
+  .market-tabs { grid-template-columns: 1fr; }
+}
+.market-tab-btn {
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 8px 6px;
+  border: 3px solid var(--wood-dark);
+  background: var(--cream-dark);
+  color: var(--text);
+  cursor: pointer;
+}
+.market-tab-btn:hover { background: #fae8c3; }
+.market-tab-btn.active {
+  background: var(--wood-mid);
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.market-panel {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 12px;
+}
+
+.hot-banner {
+  background: #ffe7b8;
+  border: 2px solid #c96a12;
+  color: #7d2509;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hot-tag {
+  background: #e84558;
+  color: #fff;
+  padding: 1px 6px;
+  font-size: 11px;
+  border: 2px solid var(--wood-dark);
+  margin-left: 5px;
+}
+
+.expand-subhead {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  margin-bottom: 8px;
+}
+
+.owned-tag {
+  background: #5fb844;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border: 2px solid var(--wood-dark);
+}
+
+.dot-green { background: #4eb842; }
+
+/* V6 4-TAB MARKET & BARN MANAGER */
+.market-tabs-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 600px) {
+  .market-tabs-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.barn-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.dot-hungry { background: #ff8596; }
+
+/* V7 DELIVERY TRUCK & SHIPPING MODAL */
+.truck-btn {
+  background: #dff3ff;
+  border-color: #265999;
+  color: #1b3d6b;
+}
+.truck-btn.ready-payout {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.9s infinite alternate;
+}
+@keyframes pulseBtn {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.ship-summary-box {
+  margin: 12px 0 10px;
+  padding: 10px 12px;
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ship-qty-badge {
+  display: inline-block;
+  min-width: 28px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.transit-box, .arrived-box {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 16px;
+  text-align: center;
+}
+.transit-title, .arrived-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  margin-bottom: 10px;
+}
+.transit-bar-wrap {
+  width: 100%;
+  height: 18px;
+  background: #5c3b24;
+  border: 3px solid var(--wood-dark);
+  margin: 8px 0 10px;
+  overflow: hidden;
+}
+.transit-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38b6ff, #82db4b);
+  transition: width 0.15s linear;
+}
+.transit-meta, .arrived-meta {
+  font-size: 13px;
+  color: #5c3f28;
+  line-height: 1.5;
+}
+
+.dot-truck { background: #38b6ff; }
+
+/* V8 WEATHER BADGE, GOLDEN ITEMS, COMBO & FARM STATS */
+.weather-badge {
+  background: #e8f7ff;
+  border-color: #2b7ab8;
+  color: #16446b;
+  font-size: 12.5px;
+  font-weight: bold;
+}
+.weather-badge.raining {
+  background: #cde8ff;
+  border-color: #1b4f8a;
+  color: #0f3057;
+}
+
+.combo-banner {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(184, 41, 55, 0.94);
+  color: #ffe866;
+  border: 3px solid #ffe866;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 17;
+  pointer-events: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.shop-item.golden-item {
+  background: linear-gradient(90deg, #fff9db 0%, #ffefc2 100%);
+  border-color: #c98a12;
+  box-shadow: inset 0 0 0 2px #ffe866;
+}
+.gold-tag {
+  background: #f5b82e;
+  color: #3d2314;
+  padding: 1px 6px;
+  font-size: 11px;
+  border: 2px solid var(--wood-dark);
+  margin-left: 5px;
+}
+
+.stats-card {
+  max-width: 560px;
+}
+.rank-box {
+  background: linear-gradient(135deg, #fff4cc 0%, #ffe08a 100%);
+  border: 3px solid var(--wood-dark);
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.rank-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  margin-bottom: 6px;
+}
+.rank-sub {
+  font-size: 12px;
+  color: #6b451f;
+  margin-bottom: 8px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+.stat-tile {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-label {
+  font-size: 12px;
+  color: #6b4e37;
+  font-weight: bold;
+}
+.stat-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--wood-dark);
+}
+
+/* =========================================================
+   V8.1 ANIMATED PIXEL ART SPLASH / TITLE SCREEN
+   ========================================================= */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #5ca9e6;
+  transition: opacity 0.32s ease;
+}
+.title-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#title-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.title-sound-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 85;
+}
+
+.title-content {
+  position: relative;
+  z-index: 82;
+  width: min(680px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 44px;
+}
+
+.title-eyebrow {
+  background: rgba(58, 35, 20, 0.9);
+  color: #ffe866;
+  border: 3px solid var(--wood-dark);
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 0 rgba(30, 18, 10, 0.35);
+}
+
+.title-banner {
+  width: 100%;
+  padding: 18px 22px 16px;
+  text-align: center;
+  background: rgba(255, 246, 227, 0.94);
+  animation: titleFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.title-icons-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.main-game-title {
+  font-size: clamp(20px, 3.2vw, 29px);
+  line-height: 1.38;
+  color: var(--wood-dark);
+  text-shadow: 2px 2px 0 #ffe08a;
+  margin-bottom: 6px;
+}
+
+.title-version {
+  font-size: 12px;
+  font-weight: bold;
+  color: #7c5434;
+}
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-start-btn {
+  font-size: 17px;
+  padding: 12px 30px;
+  letter-spacing: 0.8px;
+  box-shadow:
+    inset 0 3px 0 #95eb5e,
+    inset 0 -4px 0 var(--green-btn-dark),
+    0 5px 0 rgba(38, 22, 12, 0.45);
+  animation: startPulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes startPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.title-press-hint {
+  background: rgba(42, 24, 12, 0.78);
+  color: #fff6e3;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  border: 2px solid rgba(255, 226, 133, 0.6);
+}
+
+/* =========================================================
+   V9 NORTH FISH POND & FISHING MINI-GAME STYLES
+   ========================================================= */
+.fishing-card {
+  max-width: 460px;
+}
+
+.fishing-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--wood-dark);
+  padding: 5px;
+  border: 3px solid var(--wood-dark);
+  margin-bottom: 10px;
+}
+
+#fishing-canvas {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.fishing-status {
+  text-align: center;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 7px 10px;
+  background: var(--cream-dark);
+  border: 2px solid var(--wood-dark);
+  margin-bottom: 10px;
+  color: var(--wood-dark);
+}
+
+.fishing-result-card {
+  background: linear-gradient(135deg, #e8f7ff 0%, #fff6d1 100%);
+  border: 3px solid var(--wood-dark);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fishing-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fishing-treasure-box {
+  background: #ffe885;
+  border: 2px solid #b82937;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: bold;
+  color: #691911;
+}
+
+.fishing-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* =========================================================
+   V10 UNIVERSITY DEBT NOTEBOOK, STAMP FX & DIPLOMA
+   ========================================================= */
+.debt-btn {
+  background: #ffe3e6;
+  border-color: #b02336;
+  color: #7d1523;
+}
+.debt-btn.ready-pay {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+.debt-btn.graduated {
+  background: linear-gradient(135deg, #fff2a8 0%, #f5b82e 100%);
+  border-color: #8f4e0c;
+  color: #3d2314;
+}
+
+.dot-debt { background: #e84558; }
+
+.debt-card {
+  max-width: 720px;
+}
+
+.debt-progress-box {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.debt-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.debt-academic-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--wood-dark);
+}
+.debt-buff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.buff-chip {
+  background: #e2f7d4;
+  border: 2px solid #2a6620;
+  color: #1f4f17;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 7px;
+}
+.buff-chip.empty {
+  background: #f5ebd4;
+  border-color: #9e7b56;
+  color: #705036;
+}
+
+.diploma-box {
+  background: linear-gradient(135deg, #fffbe6 0%, #ffe699 55%, #ffd25a 100%);
+  border: 4px double #8f2d0c;
+  box-shadow: inset 0 0 0 3px #fff8d6, 0 5px 0 rgba(66, 38, 20, 0.35);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.diploma-heading {
+  font-size: 18px;
+  font-weight: bold;
+  color: #8f1622;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.diploma-name {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  margin: 6px 0;
+  text-decoration: underline;
+}
+.diploma-sub {
+  font-size: 12.5px;
+  color: #5c3b18;
+  line-height: 1.5;
+}
+
+.debt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.course-card {
+  position: relative;
+  background: #fffdf7;
+  border: 3px solid var(--wood-dark);
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.course-card.paid {
+  background: #f2fae9;
+  border-color: #3d8528;
+}
+.course-card.locked {
+  opacity: 0.78;
+  background: #f3ead8;
+}
+
+.course-main {
+  flex: 1;
+  min-width: 260px;
+}
+.course-header-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.course-code {
+  background: var(--wood-dark);
+  color: #ffe866;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 6px;
+}
+.course-name {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--wood-dark);
+}
+.course-tc {
+  font-size: 11px;
+  font-weight: bold;
+  color: #6b4e37;
+  background: var(--cream-dark);
+  border: 2px solid var(--wood-light);
+  padding: 1px 6px;
+}
+.course-quote {
+  font-size: 11.5px;
+  font-style: italic;
+  color: #6e5034;
+  margin-bottom: 7px;
+}
+
+.course-reqs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.req-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 2px 7px;
+  border: 2px solid var(--wood-dark);
+  background: #ffe3e6;
+  color: #8f1622;
+}
+.req-pill.met {
+  background: #dff7d0;
+  border-color: #2a6620;
+  color: #1f4f17;
+}
+.req-pill img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.course-buff-line {
+  font-size: 12px;
+  font-weight: bold;
+  color: #1e5c2c;
+}
+
+.course-action-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 145px;
+}
+
+.stamp-passed {
+  display: inline-block;
+  border: 4px solid #c92434;
+  color: #c92434;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 10px;
+  letter-spacing: 0.8px;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 0 0 2px rgba(201, 36, 52, 0.25);
+}
+.stamp-passed.fresh {
+  animation: stampSlam 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes stampSlam {
+  0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+}
+
+.price-old {
+  text-decoration: line-through;
+  color: #9e7a5b;
+  margin-right: 4px;
+}
+
+/* =========================================================
+   V11 ARTISAN WORKSHOP, COUNTRY KITCHEN & MEAL BUFF STYLES
+   ========================================================= */
+.workshop-btn {
+  background: #fff0d6;
+  border-color: #a85414;
+  color: #6b2e07;
+}
+.workshop-btn.ready-craft {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.food-buff-badge {
+  background: linear-gradient(135deg, #fff5cc 0%, #ffd580 100%);
+  border-color: #b85d12;
+  color: #6b2607;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.workshop-card {
+  max-width: 720px;
+}
+
+.workshop-queue-section {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 10px 12px;
+}
+
+.workshop-queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.craft-job-row {
+  background: #fffdf7;
+  border: 2px solid var(--wood-dark);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.craft-job-row.ready {
+  background: #fff8cc;
+  border-color: #c98a12;
+  box-shadow: inset 0 0 0 2px #ffe866;
+}
+.craft-job-bar-wrap {
+  width: 150px;
+  height: 10px;
+  background: #5c3b24;
+  border: 2px solid var(--wood-dark);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.craft-job-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff9e2c, #82db4b);
+}
+
+.recipe-card {
+  background: var(--cream);
+  border: 2px solid var(--wood-dark);
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.recipe-main {
+  flex: 1;
+  min-width: 240px;
+}
+.recipe-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+/* =========================================================
+   V12 VILLAGE ORDERS BOARD & COMPANION PET HOUSE STYLES
+   ========================================================= */
+.order-btn {
+  background: #fff3d1;
+  border-color: #b86812;
+  color: #6b3507;
+}
+.order-btn.ready-order {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.pet-btn {
+  background: #ffe9f0;
+  border-color: #b83b65;
+  color: #6b1735;
+}
+.pet-btn.gift-ready {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.orders-card, .pets-card {
+  max-width: 720px;
+}
+
+.order-card {
+  background: #fffdf7;
+  border: 3px solid var(--wood-dark);
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.order-card.ready {
+  background: #f4fce8;
+  border-color: #3d8528;
+  box-shadow: inset 0 0 0 2px #c8f09c;
+}
+
+.tier-tag {
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border: 2px solid var(--wood-dark);
+  color: #fff;
+}
+.tier-tag.easy { background: #4b9c34; }
+.tier-tag.medium { background: #d97a16; }
+.tier-tag.hard { background: #b02336; }
+
+.order-reward-line {
+  font-size: 12.5px;
+  font-weight: bold;
+  color: #8f2d0c;
+  margin-top: 4px;
+}
+
+.pet-card {
+  background: #fffdf7;
+  border: 3px solid var(--wood-dark);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pet-card.owned {
+  background: #fff9eb;
+  border-color: #b86812;
+}
+.pet-card.gift-ready {
+  background: #fff6c2;
+  border-color: #c98a12;
+  box-shadow: inset 0 0 0 2px #ffe866;
+}
+.pet-hearts {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #e84558;
+  margin-top: 3px;
+}
+
+/* =========================================================
+   V12.1 COMPACT 2-ROW HUD & HOTKEY KBD BADGES
+   ========================================================= */
+.hud.hud-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 8px 10px;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hud-row-top .badge {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.hud-row-dock {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 2px solid rgba(66, 38, 20, 0.35);
+}
+
+@media (max-width: 780px) {
+  .hud-row-dock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dock-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 12px;
+  justify-content: flex-start;
+  gap: 6px;
+  white-space: nowrap;
+}
+.dock-btn .pixel-icon.sm {
+  flex-shrink: 0;
+}
+.dock-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-kbd {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: bold;
+  background: rgba(66, 38, 20, 0.16);
+  border: 1px solid rgba(66, 38, 20, 0.45);
+  padding: 1px 5px;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--wood-dark);
+}
+
+.dot-order { background: #ff8a1f; }
+
+/* =========================================================
+   V13 FOUR SEASONS BADGE, 7-BUTTON DOCK & FESTIVAL STYLES
+   ========================================================= */
+.hud-row-dock.hud-dock-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@media (max-width: 820px) {
+  .hud-row-dock.hud-dock-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.season-badge {
+  font-weight: bold;
+  font-size: 12.5px;
+}
+.season-badge.season-spring {
+  background: #ffe9f2;
+  border-color: #d95d8f;
+  color: #8c1e4d;
+}
+.season-badge.season-summer {
+  background: #fff6cc;
+  border-color: #d99814;
+  color: #7d4a08;
+}
+.season-badge.season-autumn {
+  background: #ffe8d1;
+  border-color: #c95a12;
+  color: #7a2d08;
+}
+.season-badge.season-winter {
+  background: #e3f5ff;
+  border-color: #298ad4;
+  color: #124873;
+}
+
+.festival-btn {
+  background: #fff5cc;
+  border-color: #c98a12;
+  color: #5c3306;
+}
+.festival-btn.open-fest {
+  background: linear-gradient(135deg, #fff2a8 0%, #ffd84d 100%);
+  border-color: #b82937;
+  color: #3d2314;
+  animation: pulseBtn 0.9s infinite alternate;
+}
+
+.festival-card {
+  max-width: 720px;
+}
+
+.festival-score-pill {
+  background: #3d2314;
+  color: #ffe866;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 2px solid #f5b82e;
+}
+
+.toolbar .tool-btn {
+  min-width: 84px;
+  padding: 6px 8px;
+}
+.toolbar .tool-name {
+  white-space: nowrap;
+}
+
+/* =========================================================
+   V14 PEST ALERT BADGE & PEST CATCHING MINI-GAME STYLES
+   ========================================================= */
+.pest-alert-badge {
+  background: #ffd1d6;
+  border-color: #b02336;
+  color: #8f1622;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+  animation: pestPulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes pestPulse {
+  from { background: #ffd1d6; transform: scale(1); }
+  to { background: #ffe066; transform: scale(1.04); }
+}
+
+.pest-card {
+  max-width: 470px;
+}
+
+#pest-canvas {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* =========================================================
+   V15 SEASONAL HAZARDS (HEATWAVE / FROST) BADGE STYLES
+   ========================================================= */
+.hazard-badge {
+  font-size: 12px;
+  font-weight: bold;
+}
+.hazard-badge.hazard-heatwave {
+  background: #ffe0b2;
+  border-color: #d84315;
+  color: #8f1d00;
+}
+.hazard-badge.hazard-frost {
+  background: #d6f0ff;
+  border-color: #0277bd;
+  color: #01436e;
+}
+
+/* =========================================================
+   V16 RANDOM EVENTS (A/B CHOICE) & GREEN STARTUP ENDGAME
+   ========================================================= */
+.event-alert-badge {
+  background: #ffe066;
+  border-color: #b85d12;
+  color: #422614;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+  animation: pulseBtn 0.8s infinite alternate;
+}
+.flash-badge {
+  background: #ffe8cc;
+  border-color: #d84315;
+  color: #8f1d00;
+  font-size: 12px;
+  font-weight: bold;
+}
+.luck-badge {
+  background: #e2f7d4;
+  border-color: #2e7d32;
+  color: #1b5e20;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.event-card {
+  max-width: 560px;
+}
+.event-desc-box {
+  background: var(--cream-dark);
+  border: 3px solid var(--wood-dark);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--wood-dark);
+  margin-bottom: 12px;
+}
+.event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.event-choice-card {
+  font-family: inherit;
+  text-align: left;
+  background: #fffdf7;
+  border: 3px solid var(--wood-dark);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.06s, background 0.1s;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+.event-choice-card:hover {
+  background: #fff3cc;
+  transform: translateY(-2px);
+}
+.event-choice-card.choice-a {
+  border-color: #2a6620;
+  background: #f2fae9;
+}
+.event-choice-card.choice-a:hover {
+  background: #e2f7d4;
+}
+.event-choice-head {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  margin-bottom: 4px;
+}
+.event-choice-meta {
+  font-size: 12px;
+  color: #5c3f28;
+}
+
+.startup-box {
+  background: linear-gradient(135deg, #e8f8e0 0%, #fff4cc 100%);
+  border: 3px solid #2a6620;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   V17 COMPENDIUM, ACHIEVEMENTS & FARM DECORATIONS
+   ========================================================= */
+.hud-row-dock.hud-dock-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+@media (max-width: 860px) {
+  .hud-row-dock.hud-dock-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.compendium-btn {
+  background: #f5e6ff;
+  border-color: #7b3fa0;
+  color: #4a1c69;
+}
+.compendium-btn.claimable {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.compendium-card {
+  max-width: 720px;
+}
+
+.compendium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.comp-tile {
+  background: var(--cream);
+  border: 2px solid var(--wood-dark);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.comp-tile.golden {
+  background: linear-gradient(135deg, #fff9db 0%, #ffefc2 100%);
+  border-color: #c98a12;
+}
+.comp-tile.locked {
+  background: #e5d8bd;
+  border-color: #9e8364;
+  opacity: 0.72;
+}
+.comp-tile.locked img {
+  filter: brightness(0) opacity(0.32);
+}
+.comp-tile-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--wood-dark);
+  line-height: 1.25;
+}
+
+/* =========================================================
+   V18 BATCH HARVEST, DAILY QUESTS & LEADERBOARD
+   ========================================================= */
+.lb-row {
+  background: var(--cream);
+  border: 2px solid var(--wood-dark);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lb-row.is-me {
+  background: linear-gradient(90deg, #fff9db 0%, #ffe699 100%);
+  border-color: #c98a12;
+  box-shadow: inset 0 0 0 2px #ffe866;
+}
+.lb-rank-badge {
+  min-width: 34px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--wood-dark);
+}
+
+/* =========================================================
+   V19 BATCH PLANT, AUTOMATION HELPER & QUICK SELL ALL
+   ========================================================= */
+.helper-badge {
+  background: #d8f8ff;
+  border-color: #166a8f;
+  color: #0e4661;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.sell-all-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sell-all-bar .pixel-btn {
+  flex: 1;
+  min-width: 210px;
+}
+
+/* =========================================================
+   V20 NPC FRIENDSHIP (5 HEARTS) & 3-BRANCH STORY EVENTS
+   ========================================================= */
+.hud-row-dock.hud-dock-9 {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .hud-row-dock.hud-dock-9 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.npc-btn {
+  background: #ffe6eb;
+  border-color: #c22e4e;
+  color: #6e1226;
+}
+.npc-btn.has-reward {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.npc-modal-card {
+  max-width: 740px;
+}
+
+.npc-card {
+  background: #fffdf7;
+  border: 3px solid var(--wood-dark);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.npc-card.maxed {
+  background: linear-gradient(135deg, #fff9e0 0%, #ffe8ec 100%);
+  border-color: #c22e4e;
+  box-shadow: inset 0 0 0 2px #ffd84d;
+}
+
+.npc-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.npc-story-box {
+  background: #fff5e3;
+  border-left: 4px solid #c22e4e;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-style: italic;
+  color: #5c3220;
+  line-height: 1.45;
+}
+
+.npc-gift-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 2px dashed rgba(66, 38, 20, 0.25);
+}
+
+.npc-gift-chip {
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 11.5px;
+  background: var(--cream);
+  border: 2px solid var(--wood-dark);
+  padding: 4px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+.npc-gift-chip:hover { background: #ffe8a3; }
+.npc-gift-chip.fav {
+  background: #ffe6eb;
+  border-color: #c22e4e;
+  color: #7d152a;
+}
+.npc-gift-chip.fav:hover { background: #ffd1dc; }
+.npc-gift-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.npc-gift-chip img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.event-choice-card.choice-c {
+  border-color: #166a8f;
+  background: #eaf8ff;
+}
+.event-choice-card.choice-c:hover {
+  background: #d4f0ff;
+}
+
+/* =========================================================
+   V21 INTER-VILLAGE FAIR, MYSTERY TRADER & PLAYER GIFTING
+   ========================================================= */
+.fair-btn {
+  background: #e9e0ff;
+  border-color: #5b3399;
+  color: #351666;
+}
+.fair-btn.has-gift {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.trader-badge {
+  background: #efe3ff;
+  border-color: #6b38b8;
+  color: #3a1770;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.trader-badge:hover {
+  background: #e2ccff;
+}
+
+.fair-modal-card {
+  max-width: 740px;
+}
+
+.fair-form-box {
+  background: #fffdf7;
+  border: 2px solid var(--wood-dark);
+  padding: 10px 11px;
+}
+
+.fair-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.fair-input {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: bold;
+  color: var(--text);
+  background: #fff;
+  border: 2px solid var(--wood-dark);
+  padding: 6px 8px;
+  min-width: 140px;
+}
+.fair-input.fair-num {
+  width: 82px;
+  min-width: 74px;
+}
+
+.gift-note-quote {
+  font-size: 11.5px;
+  font-style: italic;
+  color: #633418;
+  background: #fff4dd;
+  border-left: 3px solid #c98a12;
+  padding: 3px 7px;
+  margin-top: 4px;
+}
+
+/* =========================================================
+   V22 NEIGHBOR FARM VISIT, HELPER & GUESTBOOK
+   ========================================================= */
+.visit-btn {
+  background: #dcfce7;
+  border-color: #166534;
+  color: #14532d;
+}
+.visit-btn.has-alert {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.visit-modal-card {
+  max-width: 740px;
+}
+
+.visit-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--wood-dark);
+  padding: 6px;
+  border: 3px solid var(--wood-dark);
+}
+
+#neighbor-farm-canvas {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* =========================================================
+   V23 SPACIOUS 5x2 DOCK BAR & HIRE PART-TIME STUDENTS
+   ========================================================= */
+.hud-row-dock.hud-dock-10 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 880px) {
+  .hud-row-dock.hud-dock-10 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .hud-row-dock.hud-dock-10 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hire-btn {
+  background: #e0f7fa;
+  border-color: #0e7490;
+  color: #134e4a;
+}
+.hire-btn.has-wage {
+  background: #ffe066;
+  border-color: #b82937;
+  color: #422614;
+  animation: pulseBtn 0.85s infinite alternate;
+}
+
+.hire-modal-card {
+  max-width: 740px;
+}
+
+/* =========================================================
+   V23.1 RENDER CLOUD BACKUP / SAVE MODAL
+   ========================================================= */
+.backup-btn {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0c4a6e;
+}
+.backup-modal-card {
+  max-width: 580px;
+}
+.backup-notice {
+  background: #e0f2fe;
+  border: 2px solid #0284c7;
+  color: #0c4a6e;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 10px;
+  font-weight: bold;
+}
