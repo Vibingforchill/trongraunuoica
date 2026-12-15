@@ -4608,11 +4608,12 @@ def export_user_save(conn, user_id: int, now: float) -> dict:
         ),
         "stats": stats_dict,
     }
+    norm_payload = _normalize_json_numbers(payload)
     return {
         "format": "pixel_garden_save",
         "version": SAVE_SCHEMA_VERSION,
-        "payload": payload,
-        "checksum": compute_save_checksum(payload),
+        "payload": norm_payload,
+        "checksum": compute_save_checksum(norm_payload),
     }
 
 
@@ -4623,8 +4624,7 @@ def import_user_save(conn, user_id: int, save_obj: dict, now: float):
     checksum = str(save_obj.get("checksum", "")).strip()
     if not isinstance(payload, dict) or not checksum:
         return False, "Dữ liệu sao lưu bị thiếu hoặc bị hỏng."
-    expected = compute_save_checksum(payload)
-    if not secrets.compare_digest(checksum, expected):
+    if not verify_save_checksum(payload, checksum):
         return False, "Mã kiểm tra (checksum) không khớp — file sao lưu đã bị chỉnh sửa hoặc lỗi!"
 
     u = payload.get("user")
