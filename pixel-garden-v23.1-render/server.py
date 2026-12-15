@@ -4410,9 +4410,81 @@ def roll_pet_gift(conn, user_id: int, pet_type: str, hearts: int):
 
 
 
-def compute_save_checksum(payload_dict: dict) -> str:
+def _normalize_json_numbers(obj):
+    if isinstance(obj, bool) or obj is None:
+        return obj
+    if isinstance(obj, float):
+        if obj.is_integer():
+            return int(obj)
+        return round(obj, 6)
+    if isinstance(obj, int):
+        return obj
+    if isinstance(obj, list):
+        return [_normalize_json_numbers(x) for x in obj]
+    if isinstance(obj, dict):
+        return {str(k): _normalize_json_numbers(v) for k, v in obj.items()}
+    return obj
+
+
+def _restore_v23_1_floats(payload: dict) -> dict:
+    p = json.loads(json.dumps(payload))
+    if "exported_at" in p and isinstance(p["exported_at"], (int, float)) and not isinstance(p["exported_at"], bool):
+        p["exported_at"] = float(p["exported_at"])
+    u = p.get("user")
+    if isinstance(u, dict):
+        for k in ("pos_x", "pos_y", "food_buff_rem", "tuition_discount", "luck_buff_rem"):
+            if k in u and isinstance(u[k], (int, float)) and not isinstance(u[k], bool):
+                u[k] = float(u[k])
+    for pl in (p.get("plots") or []):
+        if isinstance(pl, dict):
+            for k in ("growth_sec", "water_rem", "pest_rem"):
+                if k in pl and isinstance(pl[k], (int, float)) and not isinstance(pl[k], bool):
+                    pl[k] = float(pl[k])
+    for a in (p.get("animals") or []):
+        if isinstance(a, dict):
+            for k in ("prod_sec", "fed_rem"):
+                if k in a and isinstance(a[k], (int, float)) and not isinstance(a[k], bool):
+                    a[k] = float(a[k])
+    for f in (p.get("pond_fish") or []):
+        if isinstance(f, dict):
+            for k in ("prod_sec", "fed_rem"):
+                if k in f and isinstance(f[k], (int, float)) and not isinstance(f[k], bool):
+                    f[k] = float(f[k])
+    for j in (p.get("crafting_jobs") or []):
+        if isinstance(j, dict):
+            for k in ("dur", "rem"):
+                if k in j and isinstance(j[k], (int, float)) and not isinstance(j[k], bool):
+                    j[k] = float(j[k])
+    for pt in (p.get("pets") or []):
+        if isinstance(pt, dict):
+            if "gift_rem" in pt and isinstance(pt["gift_rem"], (int, float)) and not isinstance(pt["gift_rem"], bool):
+                pt["gift_rem"] = float(pt["gift_rem"])
+    return p
+
+
+def _raw_save_checksum(payload_dict: dict) -> str:
     canonical = json.dumps(payload_dict, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256((SAVE_CHECKSUM_SALT + "|" + canonical).encode("utf-8")).hexdigest()[:24]
+
+
+def compute_save_checksum(payload_dict: dict) -> str:
+    return _raw_save_checksum(_normalize_json_numbers(payload_dict))
+
+
+def verify_save_checksum(payload_dict: dict, checksum: str) -> bool:
+    if not checksum:
+        return False
+    if secrets.compare_digest(checksum, compute_save_checksum(payload_dict)):
+        return True
+    if secrets.compare_digest(checksum, _raw_save_checksum(payload_dict)):
+        return True
+    try:
+        legacy_expected = _raw_save_checksum(_restore_v23_1_floats(payload_dict))
+        if secrets.compare_digest(checksum, legacy_expected):
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def export_user_save(conn, user_id: int, now: float) -> dict:
