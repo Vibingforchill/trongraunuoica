@@ -6504,7 +6504,7 @@
     const file = backupFileInput.files && backupFileInput.files[0];
     if (!file) return;
     try {
-      const txt = await file.text();
+      const txt = (await file.text()).replace(/^\uFEFF/, "").trim();
       const saveObj = JSON.parse(txt);
       const res = await api("/api/import_save", "POST", { save: saveObj });
       localStorage.setItem(CLOUD_BACKUP_KEY, JSON.stringify(saveObj));
